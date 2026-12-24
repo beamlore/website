@@ -1,0 +1,144 @@
+---
+import { Image, getImage } from "astro:assets";
+import logo from "../assets/beamlore-on-dark.svg?raw";
+import crash from "../assets/game-crash.png";
+import menu from "../assets/game-menu.png";
+import mods from "../assets/app-mods.png";
+import icon from "../assets/icon.png";
+import "../styles/site.css";
+
+const download = "https://github.com/beamlore/desktop-app/releases/latest/download/Beamlore-Installer.exe";
+const code = "https://github.com/beamlore/desktop-app";
+const title = "Beamlore, a launcher for BeamNG.drive";
+const text = "Pick a profile, hit launch, and only those mods load. Crashed? One key takes you back.";
+const touch = await getImage({ src: icon, width: 180, format: "png" });
+const preview = Astro.site ? new URL("/preview.jpg", Astro.site).href : "/preview.jpg";
+
+const profiles = [
+  { id: "rally", name: "Rally weekend", loads: "Gravel Suspension Pack, Roof Lamps, Covet Rally Edition, Pine Forest Stage" },
+  { id: "drift", name: "Night drift", loads: "Drift Tyres, Rear Wing, Low Springs, Harbour at Night" },
+  { id: "multiplayer", name: "Multiplayer", loads: "Damage Readout and the cars you drive with friends on BeamMP" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={text} />
+    <meta name="theme-color" content="#05070c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={text} />
+    <meta property="og:image" content={preview} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={touch.src} />
+    <noscript><style is:inline>body { background: url("/car.jpg") 72% 50% / cover fixed no-repeat #05070c !important; } .moments { gap: 80px; } .moments > * { grid-area: auto !important; opacity: 1 !important; } #rewind, #tip { display: none !important; } #crash, #profiles { height: auto !important; } .hold { position: static !important; }</style></noscript>
+    <link rel="preload" href="/fonts/saira.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <canvas id="road" aria-hidden="true"></canvas>
+    <div id="dim"></div>
+    <div id="beam"></div>
+
+    <header>
+      <a href="/" aria-label="Beamlore" set:html={logo} />
+      <a href={code}>GitHub</a>
+    </header>
+
+    <main>
+      <section id="hero">
+        <div class="text">
+          <h1>Your mods, one launch</h1>
+          <p>The launcher for BeamNG.drive and BeamMP. Pick a profile, and only those mods load.</p>
+          <a class="go" href={download}>Download for Windows</a>
+        </div>
+        <p class="tip"><span id="tip">Click the car</span><button id="repair" type="button" hidden>Repair the car</button></p>
+      </section>
+
+      <section id="profiles">
+        <div class="hold">
+          <div class="text">
+            <h2>A set of mods for every drive</h2>
+            <div class="pick">
+              {profiles.map((p, i) => <button type="button" data-profile={p.id} aria-pressed={i === 0 ? "true" : "false"}>{p.name}</button>)}
+            </div>
+            <div class="loads" aria-live="polite">
+              {profiles.map((p, i) => <p data-loads={p.id} class={i === 0 ? "on" : undefined}>{p.loads}</p>)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="crash">
+        <div class="hold">
+          <div class="moments">
+            <div class="text" data-moment="before">
+              <h2>Beamlore rides along</h2>
+              <p>It sits in the game too, and wakes up when things go wrong. Keep scrolling</p>
+            </div>
+            <div data-moment="hit">
+              <div class="speed"><span id="speed">115</span><small>km/h</small></div>
+              <p class="fact">22 g, your hardest hit</p>
+              <button class="back" type="button" id="rewind"><kbd>Backspace</kbd><span>Rewind</span></button>
+            </div>
+            <div class="text" data-moment="after">
+              <h2>One key, and it never happened</h2>
+              <p>Rewind puts you back before the crash, repaired and at full speed.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="game">
+        <div class="text">
+          <h2>This is the real game</h2>
+          <p>No setup, it comes along with every launch. In single player freeroam you get all of it, on servers it stays out of the way.</p>
+        </div>
+        <div class="shots">
+          <figure>
+            <Image src={crash} alt="A crash in BeamNG.drive. Beamlore shows 115 km/h, 22 g and the Rewind key" widths={[640, 1100, 1920]} sizes="88vw" quality={82} />
+            <figcaption><strong>Every crash counts</strong>Time slows down, and you see speed, g and your record.</figcaption>
+          </figure>
+          <figure>
+            <Image src={menu} alt="The Beamlore menu in BeamNG.drive with time of day, cars from mods and your driving" widths={[640, 1100, 1920]} sizes="(max-width: 860px) 90vw, 58vw" quality={82} />
+            <figcaption><strong>F6 opens the rest</strong>Your mod cars, the time of day, repair and slow motion.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="launcher">
+        <div class="text">
+          <h2>Drop your mods in</h2>
+          <p>Throw the zips into the window. Beamlore sorts them and shows what is on.</p>
+        </div>
+        <Image class="wide" src={mods} alt="The mod list in Beamlore" widths={[640, 1100, 1700, 2400]} sizes="88vw" quality={86} />
+        <dl>
+          <div><dt>Conflicts</dt><dd>See which mods change the same files</dd></div>
+          <div><dt>Servers</dt><dd>Search BeamMP and press Join</dd></div>
+          <div><dt>Sharing</dt><dd>One file holds a profile and its mods</dd></div>
+          <div><dt>Log</dt><dd>BeamNG errors you can actually read</dd></div>
+        </dl>
+      </section>
+
+      <section id="finale">
+        <div class="hold">
+          <h2>Lights on</h2>
+          <a class="go" href={download}>Download for Windows</a>
+          <p>If Windows warns you, choose More info, then Run anyway</p>
+          <footer class="end">
+            <span>A fan project, not made by BeamNG GmbH or BeamMP</span>
+            <nav aria-label="Links"><a href={code}>GitHub</a><a href={`${code}/releases`}>Versions</a><a href={`${code}/issues`}>Report a problem</a></nav>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      import "../page";
+    </script>
+  </body>
+</html>
